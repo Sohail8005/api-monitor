@@ -7,10 +7,22 @@
   <button onclick="check()">Check</button>
   <p id="result"></p>
   <script>
-    function check() {
-      const url = document.getElementById('url').value;
-      document.getElementById('result').textContent = 'Will check: ' + url;
+  const API = "http://127.0.0.1:8000";
+
+  async function check() {
+    const url = document.getElementById('url').value;
+    const out = document.getElementById('result');
+    out.textContent = 'Checking...';
+    try {
+      const res = await fetch(`${API}/check?url=${encodeURIComponent(url)}`);
+      const data = await res.json();
+      out.textContent = data.up
+        ? `UP - status ${data.status}, ${data.response_ms} ms`
+        : `DOWN - ${data.error || 'status ' + data.status}`;
+    } catch (e) {
+      out.textContent = 'Could not reach the backend. Is it running?';
     }
-  </script>
+  }
+</script>
 </body>
 </html>
