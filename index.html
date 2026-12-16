@@ -1,0 +1,16 @@
+<!DOCTYPE html>
+<html>
+<head><title>API Monitor</title></head>
+<body>
+  <h1>API Health Monitor</h1>
+  <input id="url" placeholder="Enter an API URL">
+  <button onclick="check()">Check</button>
+  <p id="result"></p>
+  <script>
+    function check() {
+      const url = document.getElementById('url').value;
+      document.getElementById('result').textContent = 'Will check: ' + url;
+    }
+  </script>
+</body>
+</html>
