@@ -4,6 +4,28 @@ import time
 import httpx
 from fastapi import FastAPI
 
+import os
+import psycopg
+
+DATABASE_URL = os.environ["DATABASE_URL"]
+
+def init_db():
+    with psycopg.connect(DATABASE_URL) as conn:
+        conn.execute("""
+            CREATE TABLE IF NOT EXISTS checks (
+                id SERIAL PRIMARY KEY,
+                url TEXT NOT NULL,
+                up BOOLEAN NOT NULL,
+                status INTEGER,
+                response_ms INTEGER,
+                checked_at TIMESTAMPTZ NOT NULL DEFAULT now()
+            )
+        """)
+    print("Database ready: checks table exists")
+
+
+init_db()
+
 app = FastAPI()
 from fastapi.middleware.cors import CORSMiddleware
 
