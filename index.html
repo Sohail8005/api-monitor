@@ -6,6 +6,8 @@
   <input id="url" placeholder="Enter an API URL">
   <button onclick="check()">Check</button>
   <p id="result"></p>
+  <h3>Recent checks</h3>
+  <ul id="history"></ul>
   <script>
  // const API = "http://127.0.0.1:8000";
  const API = "https://api-monitor-l577.onrender.com";
@@ -22,8 +24,29 @@
         : `DOWN - ${data.error || 'status ' + data.status}`;
     } catch (e) {
       out.textContent = 'Could not reach the backend. Is it running?';
+      loadHistory();
     }
   }
+  async function loadHistory() {
+  const list = document.getElementById('history');
+  try {
+    const res = await fetch(`${API}/history`);
+    const rows = await res.json();
+    list.textContent = '';
+    for (const row of rows) {
+      const li = document.createElement('li');
+      const when = new Date(row.checked_at).toLocaleString();
+      li.textContent = row.up
+        ? `UP - ${row.url} - ${row.status}, ${row.response_ms} ms - ${when}`
+        : `DOWN - ${row.url} - ${when}`;
+      list.appendChild(li);
+    }
+  } catch (e) {
+    list.textContent = 'Could not load history.';
+  }
+}
+
+loadHistory();
 </script>
 </body>
 </html>
