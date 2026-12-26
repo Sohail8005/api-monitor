@@ -61,4 +61,20 @@ def check(url: str):
 
     save_check(url, result["up"], result.get("status"), result.get("response_ms"))
     return result
-      
+@app.get("/history")
+def history():
+    with psycopg.connect(DATABASE_URL) as conn:
+        rows = conn.execute(
+            "SELECT url, up, status, response_ms, checked_at "
+            "FROM checks ORDER BY id DESC LIMIT 10"
+        ).fetchall()
+    return [
+        {
+            "url": r[0],
+            "up": r[1],
+            "status": r[2],
+            "response_ms": r[3],
+            "checked_at": r[4].isoformat(),
+        }
+        for r in rows
+    ]
