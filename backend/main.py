@@ -26,6 +26,14 @@ def init_db():
 
 init_db()
 
+def save_check(url, up, status, response_ms):
+    with psycopg.connect(DATABASE_URL) as conn:
+        conn.execute(
+            "INSERT INTO checks (url, up, status, response_ms) VALUES (%s, %s, %s, %s)",
+            (url, up, status, response_ms),
+        )
+    print(f"Saved check: {url} up={up}")
+
 app = FastAPI()
 from fastapi.middleware.cors import CORSMiddleware
 
@@ -46,9 +54,11 @@ def check(url: str):
     start = time.time()
     try:
         r = httpx.get(url, timeout=10, follow_redirects=True)
-        print(f"checked {url} -> up={r.status_code < 400}")
         ms = round((time.time() - start) * 1000)
-        return {"url": url, "status": r.status_code, "up": r.status_code < 400, "response_ms": ms}
+        result = {"url": url, "status": r.status_code, "up": r.status_code < 400, "response_ms": ms}
     except Exception as e:
-        print(f"checked {url} -> failed: {e}")
-        return {"url": url, "up": False, "error": str(e)}
+        result = {"url": url, "up": False, "error": str(e)}
+
+    save_check(url, result["up"], result.get("status"), result.get("response_ms"))
+    return result
+      
