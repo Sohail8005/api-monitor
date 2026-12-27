@@ -39,9 +39,8 @@ from fastapi.middleware.cors import CORSMiddleware
 
 app.add_middleware(
     CORSMiddleware,
-    allow_origins=["*"],
-    allow_methods=["*"],
-    allow_headers=["*"],
+    
+    allow_origins=["https://sohail8005.github.io"],
 )
 
 @app.get("/")
